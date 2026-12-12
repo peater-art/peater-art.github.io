@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fragmentos de una misma paz</title>
+<meta name="claude:search" content="Visor interactivo de las lecturas de una cátedra universitaria sobre los diez años del Acuerdo de Paz en Colombia. Muestra cada lectura como un fragmento de cuadros negros, como los módulos de un código QR, y al tocar los conecta en una red de temas compartidos. Incluye un mapa de calor de temas por lectura, cifras de fragmentación y la lista de documentos.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#5f5f5f,#a7a7a7);--line:light-dark(#e3e3e3,#2b2b2b);--soft:light-dark(#f3f3f3,#1c1c1c);--acc:light-dark(#c8371e,#ff7a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.05;margin:.2em 0 .25em;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(24px,4.5vw,34px);line-height:1.1;margin:0 0 .4em;font-weight:800}
+p{margin:.4em 0}
+.small{font-size:14px;color:var(--mute)}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+button:focus-visible,summary:focus-visible,.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:8px}.top .small{font-size:13px}
+.fig{padding-top:0}
+.fig .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:900px){.fig .wrap{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+#viz{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#viz text{font-family:inherit;fill:var(--ink)}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#info{border-top:2px solid var(--ink);padding-top:10px;min-height:120px}
+#info h3{margin:.1em 0 .2em;font-size:21px;line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:.5em 0 0;padding:0;list-style:none}
+.chips li{border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:14px;background:var(--soft)}
+.chips li b{margin-right:4px}
+.chips li.c2{border-color:var(--ink)}
+</style>
+<header class="band top"><div class="wrap">
+<p class="small">Objetos que avivan la paz · Cátedra Jorge Eliécer Gaitán · Universidad Nacional de Colombia, 2026-2</p>
+<h1 id="titulo">Cada lectura ve una parte</h1>
+<p id="leyenda">Cada cuadro es una lectura de la cátedra; cada módulo, un tema que trata. Tócalos.</p>
+</div></header>
+
+<section class="band fig"><div class="wrap">
+<div>
+<svg id="viz" viewBox="0 0 1000 1000" role="img" aria-label="Lecturas de la cátedra como fragmentos de módulos; al conectarlas forman una red de temas compartidos."></svg>
+<div class="ctrl"><button id="tg" type="button">Conectar los fragmentos</button><span class="small" id="estado">29 fragmentos sueltos · módulo grande: tema central; pequeño: presente</span></div>
+</div>
+<div id="info" aria-live="polite"><p class="small">Toca un cuadro para ver qué lectura es y qué temas trata. En la red, toca un tema o una lectura para ver con qué se conecta.</p></div>
+</div></section>
+
+<style>
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px 28px;margin-top:8px}
+.num b{display:block;font-size:clamp(36px,7vw,54px);line-height:1;font-weight:800;letter-spacing:-.02em}
+.num span{display:block;margin-top:6px}
+.num em{font-style:normal;color:var(--acc);font-weight:700}
+.tag{display:inline-block;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-top:6px}
+.dark{background:var(--ink);color:var(--bg)}
+.dark .tag{color:var(--bg);border-color:currentColor;opacity:.8}
+.dark .small{color:inherit;opacity:.75}
+</style>
+<section class="band" id="cifras"><div class="wrap">
+<h2>La fragmentación, contada sobre los propios datos</h2>
+<div class="nums" id="nums"></div>
+</div></section>
+
+<section class="band dark" id="medidas"><div class="wrap">
+<h2>Tres cifras oficiales del mismo avance</h2>
+<p>Las tres son ciertas: miden cosas distintas, con fechas distintas.</p>
+<div class="nums">
+<div class="num"><b>58,71 %</b><span>Avance general del SIIPO 2.0, corte 31-jul-2026.</span><span class="tag">Presentación de la sesión 1, p. 6</span></div>
+<div class="num"><b>49,56 %</b><span>Promedio de los seis puntos del Plan Marco, corte 31-mar-2026.</span><span class="tag">Procuraduría, octavo informe, p. 190</span></div>
+<div class="num"><b>21,22 %</b><span>Metas trazadoras, 36 indicadores.</span><span class="tag">Procuraduría, octavo informe, p. 192</span></div>
+<div class="num"><b>9 de 36</b><span>hallazgos de nuestra propia matriz que las auditorías corrigieron después (al 3-dic-2026).</span><span class="tag">Guía del proyecto, §7</span></div>
+</div>
+</div></section>
+
+<style>
+.hm{display:grid;gap:2px;font-size:13px;align-items:center;width:max-content}
+.hm .rl{position:sticky;left:0;background:var(--bg);padding-right:8px;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis;z-index:1}
+.hm .ch{text-align:center;color:var(--mute);font-size:12px}
+.hm .gh{font-size:13px;font-weight:700;border-bottom:2px solid var(--ink);padding-bottom:2px}
+.cell{width:20px;height:20px;border:0;padding:0;border-radius:2px;background:var(--soft);cursor:pointer;display:grid;place-items:center;min-height:0}
+.cell i{display:block;background:var(--ink)}
+.cell.v2 i{width:16px;height:16px}
+.cell.v1 i{width:8px;height:8px}
+.cell.on{outline:2px solid var(--acc)}
+#hmdet{min-height:3em;margin-top:10px}
+</style>
+<section class="band" id="calor"><div class="wrap">
+<h2>Mapa de calor: temas por lectura</h2>
+<p class="small">Filas: temas, del más leído al menos leído. Columnas: lecturas, por sesión. Cuadro grande: el tema es central; pequeño: presente; vacío: ausente. Toca una celda.</p>
+<div class="scroll"><div class="hm" id="hm"></div></div>
+<p id="hmdet" aria-live="polite"></p>
+</div></section>
+
+<style>
+#docs details{border-top:1px solid var(--line);padding:10px 0}
+#docs summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px;min-height:44px;align-items:center}
+#docs summary::-webkit-details-marker{display:none}
+#docs summary b{font-size:18px}
+#docs details p{margin:.4em 0 0 calc(3.2em + 8px)}
+</style>
+<section class="band" id="docs"><div class="wrap">
+<h2>Las lecturas</h2>
+<p class="small">Descripciones breves escritas para quien no conoce la cátedra. Toca para ampliar.</p>
+<div id="dl"></div>
+</div></section>
+
+<style>
+#metodo details{border-top:2px solid var(--ink);padding-top:10px}
+#metodo summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#metodo li{margin:.35em 0}
+footer{border-top:1px solid var(--line)}
+</style>
+<section class="band" id="metodo"><div class="wrap">
+<details><summary>Cómo se hizo y qué no hay que creerle</summary>
+<ul>
+<li>La matriz que resume esta página se armó con ayuda de inteligencia artificial (Claude, de Anthropic), en doce rondas de lectura y auditoría entre el 16-nov y el 4-dic-2026.</li>
+<li>Los pesos (central, presente, ausente) son una lectura, no una medida: alguien decidió qué tema es central en cada texto. Las cifras de fragmentación son cálculos propios sobre esos pesos.</li>
+<li>La matriz se equivoca y se corrige: las auditorías corrigieron después al menos 9 de sus 36 hallazgos (al 3-dic-2026).</li>
+<li id="m-s1314">Las sesiones 13 y 14 entraron leídas en versiones resumidas; sus pesos son provisionales.</li>
+<li>Una red ayuda a ver conexiones; no reemplaza leer los textos.</li>
+<li>Sin cookies ni rastreadores. Página y datos en un solo archivo.</li>
+</ul>
+</details>
+</div></section>
+<footer class="band"><div class="wrap small" id="pie">Exposición «Objetos que avivan la paz», Cátedra Jorge Eliécer Gaitán 2026-2. Integrantes del grupo: por confirmar.</div></footer>
+
+<script>
+{
+const D={"pasada":12,"fecha":"2026-12-04","ejes":[{"nombre":"Raíces","desde":1,"hasta":4},{"nombre":"Acuerdo","desde":5,"hasta":8},{"nombre":"Transición","desde":9,"hasta":12},{"nombre":"Territorio","desde":13,"hasta":16}],"docs":[{"codigo":"PC","nombre":"Presentación del curso","titulo":"Cátedra JEG, presentación del curso 2026-2","descripcion":"Presentación de la Cátedra Jorge Eliécer Gaitán 2026-2 de la Universidad Nacional: propósito, ejes, sesiones, invitados y evaluación del curso.","sesion":1,"tipo":"Pedagógico y curso"},{"codigo":"TP","nombre":"Territorio y paz (presentación)","titulo":"Territorio y construcción de paz","descripcion":"Presentación de la primera sesión con cifras de seguimiento: firmantes y líderes asesinados, avance en el SIIPO, municipios PDET, CONPES 4184 de tierras y crisis ambiental.","sesion":1,"tipo":"Seguimiento estatal"},{"codigo":"GS","nombre":"Gutiérrez Sanín","titulo":"Tierra, guerra, política (Introducción y cap. 1)","descripcion":"Libro de Gutiérrez Sanín (2025), introducción y capítulo 1: por qué fracasó la reforma agraria del Frente Nacional y qué desigualdades de origen alimentaron el conflicto.","sesion":2,"tipo":"Academia"},{"codigo":"PE","nombre":"Pereira","titulo":"Forests and rural identities (cap. 6)","descripcion":"Capítulo de Pereira sobre bosque, apego al lugar e identidad campesina, comparando Colinas (Guaviare), con un antiguo espacio de reincorporación, y Guapotá (Santander).","sesion":2,"tipo":"Academia"},{"codigo":"CO","nombre":"Contraloría P4","titulo":"Décimo informe de seguimiento, Punto 4 drogas","descripcion":"Capítulo del punto 4 del Acuerdo (drogas) en el décimo informe de seguimiento de la Contraloría General (jul 2026): ejecución, PNIS, RenHacemos y narcotráfico.","sesion":3,"tipo":"Seguimiento estatal"},{"codigo":"CN","nombre":"CEV Narcotráfico","titulo":"Narcotráfico como protagonista del conflicto","descripcion":"Capítulo del Informe Final de la Comisión de la Verdad sobre el narcotráfico como protagonista del conflicto: economía, política, fuerza pública, guerrillas, paramilitares y glifosato.","sesion":3,"tipo":"Comisión de la Verdad"},{"codigo":"RH","nombre":"RenHacemos","titulo":"Informe de monitoreo, junio de 2026","descripcion":"Informe de monitoreo de RenHacemos, el programa de sustitución de cultivos del gobierno, con tablas por municipio (corte 10-jun-2026).","sesion":3,"tipo":"Verificación independiente"},{"codigo":"AF","nombre":"Afrocolombias","titulo":"Afrocolombias, conflicto y reconciliación (adelanto)","descripcion":"Adelanto del libro Afrocolombias, conflicto y reconciliación: índice e introducción, con las víctimas afro, la Ley 70 y la inclusión tardía del Capítulo Étnico.","sesion":4,"tipo":"Academia"},{"codigo":"AB","nombre":"Cartillas ABC","titulo":"Cartillas ABC del Acuerdo Final","descripcion":"Cartillas pedagógicas del Acuerdo Final de 2016: qué se pactó en cada uno de sus seis puntos. Es la línea base para medir el cumplimiento.","sesion":5,"tipo":"Pedagógico y curso"},{"codigo":"CI","nombre":"Cinep-CERAC","titulo":"15.º informe de verificación","descripcion":"15.º informe de verificación de Cinep y CERAC, Secretaría Técnica del Componente Internacional de Verificación (ene 2025; corte dic 2024): puntos 1, 2 y 5 del Acuerdo.","sesion":5,"tipo":"Verificación independiente"},{"codigo":"PR","nombre":"Procuraduría","titulo":"Octavo informe al Congreso, 2026","descripcion":"Octavo informe de la Procuraduría General de la Nación al Congreso sobre la implementación del Acuerdo (jul 2026; corte mar 2026): los seis puntos, género, Capítulo Étnico y recomendaciones al nuevo gobierno.","sesion":5,"tipo":"Seguimiento estatal"},{"codigo":"CR","nombre":"CEV Resistir","titulo":"Resistir no es aguantar (síntesis)","descripcion":"Síntesis de hallazgos y recomendaciones del capítulo étnico del Informe Final de la Comisión de la Verdad, «Resistir no es aguantar».","sesion":6,"tipo":"Comisión de la Verdad"},{"codigo":"IE","nombre":"IEANPE","titulo":"III informe de implementación del Capítulo Étnico","descripcion":"III informe de la Instancia Especial de Alto Nivel con Pueblos Étnicos sobre la implementación del Capítulo Étnico del Acuerdo (corte nov 2023).","sesion":6,"tipo":"Verificación independiente"},{"codigo":"WI","nombre":"Wills","titulo":"Representar a las mujeres en las negociaciones de paz","descripcion":"Capítulo de María Emma Wills sobre la representación de las mujeres en las negociaciones de La Habana y las violencias de género de cada actor armado.","sesion":7,"tipo":"Academia"},{"codigo":"JE","nombre":"Libro JEP","titulo":"La JEP vista por sus jueces 2022-2023","descripcion":"Libro de 23 capítulos escritos por magistradas y magistrados de la Jurisdicción Especial para la Paz sobre su trabajo en 2022-2023 (ed. Danilo Rojas, 2024).","sesion":8,"tipo":"Academia"},{"codigo":"RE","nombre":"Restrepo","titulo":"Quemados y desbordados (Introducción, caps. 5 y 7)","descripcion":"Tesis doctoral de Gloria Restrepo (2026) sobre quienes trabajan en la Comisión de la Verdad, la JEP y la Unidad de Búsqueda: introducción y capítulos 5 y 7.","sesion":8,"tipo":"Academia"},{"codigo":"CM","nombre":"CNR Comunes","titulo":"Informe 2025 sobre la Reincorporación","descripcion":"Informe 2025 del componente Comunes del Consejo Nacional de Reincorporación: balance de la reincorporación de los firmantes y propuesta para el plan de desarrollo 2026-2030.","sesion":9,"tipo":"Voz de actores"},{"codigo":"MA","nombre":"Manifiesto","titulo":"Manifiesto político de los firmantes (29-07-2026)","descripcion":"Manifiesto político de los firmantes del Acuerdo (29-jul-2026), en respuesta al presidente electo y a su anuncio de desmontar instituciones de la paz.","sesion":9,"tipo":"Voz de actores"},{"codigo":"PA","nombre":"Pautas panel","titulo":"Pautas metodológicas del panel Presente y futuro de la paz","descripcion":"Pautas metodológicas del panel «Presente y futuro de la paz» de la sesión 10: preguntas y tiempos.","sesion":10,"tipo":"Pedagógico y curso"},{"codigo":"MO","nombre":"Moreno","titulo":"Trasegar en conjunto a la vida civil (cap. 3)","descripcion":"Capítulo de Paola Moreno Cortés sobre la reincorporación colectiva: cooperativas, economía popular y los nombres de los excombatientes (La Trocha, Icononzo).","sesion":11,"tipo":"Academia"},{"codigo":"PO","nombre":"Podcast","titulo":"El puño de Tavo Garavato","descripcion":"Captura de la página de Spotify del pódcast «Lo que dicen las cosas» sobre el puño de Tavo Garavato, un objeto de memoria de los firmantes; el audio no está transcrito.","sesion":11,"tipo":"Voz de actores"},{"codigo":"NN","nombre":"CEV No es un mal menor","titulo":"No es un mal menor (secciones clave y fichas)","descripcion":"Tomo de la Comisión de la Verdad sobre niñas, niños y adolescentes en el conflicto, «No es un mal menor»: secciones clave y fichas de orfandad, desplazamiento, escuela y reclutamiento.","sesion":12,"tipo":"Comisión de la Verdad"},{"codigo":"MI","nombre":"Millán (reseña)","titulo":"Rojas Isaza, reseña de Millán, Presenciar el tiempo","descripcion":"Reseña de Rojas Isaza sobre el libro de Constanza Millán «Presenciar el tiempo»: prácticas afro de memoria y duelo en el Pacífico y las generaciones como relación.","sesion":12,"tipo":"Academia"},{"codigo":"GO","nombre":"Góngora","titulo":"Góngora, La violencia en el Museo (versión compacta)","descripcion":"Ensayo del curador de Etnografía del Museo Nacional (2017–2025) sobre cómo el Museo pasó a curar la violencia: salas Memoria y Nación y Hacer Sociedad, el Ensamble Kite Kiwe (masacre del Naya) y la exposición La violencia en el espacio (2024), con la crisis presupuestal del Museo.","sesion":13,"tipo":"Academia"},{"codigo":"LA","nombre":"Lavielle","titulo":"Lavielle, Musealizar el pasado y el presente de la violencia (versión compacta)","descripcion":"Estudio de público del Museo Casa de la Memoria de Medellín (2015): los visitantes encuentran lo que estaban dispuestos a encontrar, se sienten responsables a título individual y condenan la violencia del museo mientras aceptan la cotidiana.","sesion":13,"tipo":"Academia"},{"codigo":"CP","nombre":"Prada y Alfonso-Camelo","titulo":"Prada y Alfonso-Camelo, Capacidades estatales para la paz (Policy Brief CAPAZ 3-2026, versión densa)","descripcion":"Policy brief sobre el trabajo colaborativo de la Comisión de la Verdad como capacidad estatal: coordinación con la JEP y la UBPD, despliegue territorial y en el exilio, conocimiento con HRDAG y Forensic Architecture, y legado en red.","sesion":14,"tipo":"Academia"},{"codigo":"WM","nombre":"Wirz Suárez y Maiques","titulo":"Wirz Suárez y Maiques Díaz, Mujeres* en movimiento (versión densa)","descripcion":"Sistematización de unas jornadas en Barcelona (2024) con mujeres exiliadas y migrantes de nueve diásporas: co-investigación feminista y decolonial, cartografías afectivas y el derecho al duelo frente a la exigencia de resiliencia.","sesion":14,"tipo":"Academia"},{"codigo":"BE","nombre":"Beristain","titulo":"Beristain, La experiencia de la CEV en la escucha del exilio (versión densa)","descripcion":"Balance del comisionado a cargo del exilio: más de 2.000 testimonios en 24 países, nodos de voluntarios, financiación por cooperación porque el presupuesto público no podía usarse fuera del país, y lecciones para otras comisiones.","sesion":14,"tipo":"Academia"},{"codigo":"EX","nombre":"CEV La Colombia fuera de Colombia","titulo":"La Colombia fuera de Colombia, resumen del tomo 10 (versión densa)","descripcion":"Resumen del tomo de la Comisión de la Verdad sobre el exilio: más de un millón de personas fuera del país, 25 hallazgos (periodos, causas, insilio, segundas generaciones, impactos en la democracia y la justicia) y recomendaciones de reconocimiento, registro y retorno.","sesion":14,"tipo":"Comisión de la Verdad"}],"conceptos":[{"id":"C01","nombre":"Tierra, RRI, Fondo de Tierras","corto":"Tierra","descripcion":"El problema agrario como causa del conflicto y el punto 1 del Acuerdo, la Reforma Rural Integral: Fondo de Tierras, formalización y catastro.","w":{"PC":1,"CO":1,"CN":1,"IE":1,"TP":2,"GS":2,"PE":2,"AB":2,"CI":2,"PR":2,"CM":2}},{"id":"C02","nombre":"PDET y territorialización","corto":"PDET y territorialización","descripcion":"Los Programas de Desarrollo con Enfoque Territorial: 170 municipios y 16 subregiones priorizados para llevar el Acuerdo a los territorios más golpeados.","w":{"CO":1,"AB":1,"TP":2,"CI":2,"PR":2}},{"id":"C03","nombre":"Coca, PNIS, política de drogas","corto":"Coca","descripcion":"Los cultivos de coca y la política de drogas del punto 4 del Acuerdo: el programa de sustitución (PNIS) y los que lo siguieron.","w":{"PC":1,"IE":1,"TP":2,"CO":2,"CN":2,"RH":2,"AB":2,"PR":2}},{"id":"C04","nombre":"Narcotráfico como renta/actor","corto":"Narcotráfico como renta/actor","descripcion":"El narcotráfico como fuente de financiación y como actor del conflicto, más allá de los cultivos.","w":{"GS":1,"PR":1,"JE":1,"RE":1,"LA":1,"CO":2,"CN":2}},{"id":"C05","nombre":"Reincorporación","corto":"Reincorporación","descripcion":"El tránsito de los excombatientes de las FARC a la vida civil: programas, tierra, vivienda y proyectos productivos.","w":{"PC":1,"JE":1,"MA":1,"PO":1,"GO":1,"PE":2,"AB":2,"PR":2,"CM":2,"MO":2}},{"id":"C06","nombre":"Violencia contra firmantes","corto":"Violencia contra firmantes","descripcion":"Asesinatos, amenazas y desapariciones de firmantes del Acuerdo, y la impunidad de esos crímenes.","w":{"AF":1,"AB":1,"CI":1,"IE":1,"JE":1,"MA":1,"MO":1,"NN":1,"EX":1,"TP":2,"CO":2,"PR":2,"CM":2}},{"id":"C07","nombre":"Líderes sociales asesinados","corto":"Líderes sociales asesinados","descripcion":"Asesinatos de líderes sociales y personas defensoras de derechos humanos después del Acuerdo.","w":{"AF":1,"CI":1,"IE":1,"EX":1,"TP":2,"CO":2,"PR":2}},{"id":"C08","nombre":"Estigmatización y etiquetas","corto":"Estigmatización y etiquetas","descripcion":"Las etiquetas que habilitan violencia o exclusión (narcoguerrilla, desmovilizado, firmante) y la disputa por los nombres.","w":{"JE":1,"NN":1,"GO":1,"BE":1,"EX":1,"CN":2,"PR":2,"CM":2,"MA":2,"MO":2}},{"id":"C09","nombre":"Racismo estructural, pueblos étnicos","corto":"Racismo estructural","descripcion":"El daño desproporcionado a los pueblos indígenas, negros, afrocolombianos, raizales, palenqueros y rrom, y el racismo que lo explica.","w":{"PC":1,"CN":1,"RE":1,"NN":1,"MI":1,"GO":1,"CP":1,"WM":1,"BE":1,"EX":1,"AF":2,"CR":2,"IE":2,"JE":2}},{"id":"C10","nombre":"Capítulo Étnico (implementación)","corto":"Capítulo Étnico (implementación)","descripcion":"El capítulo del Acuerdo para los pueblos étnicos, incluido al final de la negociación, y su cumplimiento.","w":{"CI":1,"CR":1,"AF":2,"PR":2,"IE":2}},{"id":"C11","nombre":"Género, VBG, mujeres","corto":"Género","descripcion":"Mujeres y población LGBTIQ+ en la guerra y en la paz: violencia basada en género, violencia sexual y enfoque de género del Acuerdo.","w":{"PC":1,"CO":1,"CI":1,"CR":1,"IE":1,"JE":1,"RE":1,"CM":1,"NN":1,"EX":1,"PR":2,"WI":2,"WM":2}},{"id":"C12","nombre":"NNA, reclutamiento, generaciones","corto":"NNA","descripcion":"Niñas, niños y adolescentes en el conflicto: reclutamiento, orfandad, escuela, y la relación entre generaciones.","w":{"CO":1,"CN":1,"AF":1,"WI":1,"CM":1,"EX":1,"NN":2,"MI":2}},{"id":"C13","nombre":"Naturaleza/territorio como víctima","corto":"Naturaleza/territorio como víctima","descripcion":"La naturaleza y el territorio como sujetos dañados por la guerra: deforestación, minería, vertimientos de petróleo, glifosato.","w":{"CN":1,"CI":1,"GO":1,"CP":1,"TP":2,"PE":2,"AF":2,"CR":2,"JE":2}},{"id":"C14","nombre":"Verdad y esclarecimiento (CEV)","corto":"Verdad y esclarecimiento (CEV)","descripcion":"El esclarecimiento de la verdad por la Comisión de la Verdad y las disputas sobre quién la cuenta y cómo.","w":{"PC":1,"TP":1,"AF":1,"AB":1,"PR":1,"WI":1,"JE":1,"GO":1,"WM":1,"CN":2,"CI":2,"CR":2,"RE":2,"NN":2,"CP":2,"BE":2,"EX":2}},{"id":"C15","nombre":"JEP, justicia restaurativa","corto":"JEP","descripcion":"La Jurisdicción Especial para la Paz, sus macrocasos y las sanciones propias de la justicia restaurativa.","w":{"PC":1,"TP":1,"PR":1,"IE":1,"CM":1,"CP":1,"BE":1,"EX":1,"AB":2,"CI":2,"JE":2,"RE":2,"MA":2}},{"id":"C16","nombre":"Desaparición y búsqueda (UBPD)","corto":"Desaparición y búsqueda (UBPD)","descripcion":"Las personas dadas por desaparecidas y su búsqueda por la Unidad de Búsqueda creada por el Acuerdo.","w":{"TP":1,"AB":1,"JE":1,"NN":1,"CP":1,"CI":2,"PR":2,"RE":2}},{"id":"C17","nombre":"Memoria, duelo, prácticas culturales","corto":"Memoria","descripcion":"La memoria y el duelo como prácticas: altares, música, objetos y rituales comunitarios.","w":{"PE":1,"CR":1,"RE":1,"MO":1,"PO":1,"NN":1,"CP":1,"BE":1,"EX":1,"AF":2,"MI":2,"GO":2,"LA":2}},{"id":"C18","nombre":"Seguimiento e indicadores","corto":"Seguimiento e indicadores","descripcion":"Cómo se mide la implementación: el SIIPO, los indicadores del Plan Marco y los informes de seguimiento y verificación.","w":{"AB":1,"JE":1,"CM":1,"CP":1,"EX":1,"TP":2,"CO":2,"RH":2,"CI":2,"PR":2,"IE":2}},{"id":"C19","nombre":"Brecha cumplimiento formal vs real","corto":"Brecha cumplimiento formal vs real","descripcion":"La distancia entre los indicadores que reportan avance y los cambios en la vida de la gente.","w":{"CN":1,"CI":1,"JE":1,"MO":1,"CO":2,"PR":2,"IE":2,"RE":2}},{"id":"C20","nombre":"Arquitectura institucional y cambios de gobierno","corto":"Arquitectura institucional y cambios de gobierno","descripcion":"Las instituciones creadas para implementar el Acuerdo y cómo cada gobierno las rediseñó.","w":{"CO":1,"AB":1,"CI":1,"JE":1,"RE":1,"PA":1,"BE":1,"EX":1,"PR":2,"IE":2,"CM":2,"MA":2,"CP":2}},{"id":"C21","nombre":"Participación política","corto":"Participación política","descripcion":"El punto 2 del Acuerdo: curules de paz, garantías para la oposición, protesta social y participación ciudadana.","w":{"GS":1,"CN":1,"WI":1,"CM":1,"MA":1,"PA":1,"LA":1,"WM":1,"BE":1,"EX":1,"AB":2,"CI":2,"PR":2}},{"id":"C22","nombre":"Economía popular, cooperativismo, lo colectivo","corto":"Economía popular","descripcion":"Cooperativas, economía popular y formas colectivas de vida y trabajo, sobre todo entre los firmantes.","w":{"PC":1,"PE":1,"PO":1,"CM":2,"MO":2}},{"id":"C23","nombre":"Cuidado, afectos, cuerpo","corto":"Cuidado","descripcion":"El trabajo de cuidado, los afectos y el cuerpo, en la guerra y dentro de las instituciones de paz.","w":{"PE":1,"JE":1,"CM":1,"MI":1,"GO":1,"LA":1,"BE":1,"EX":1,"RE":2,"MO":2,"WM":2}},{"id":"C24","nombre":"Estado en la periferia, colonización","corto":"Estado en la periferia","descripcion":"La presencia débil, punitiva o clientelista del Estado en las zonas de colonización y en la periferia.","w":{"TP":1,"CN":1,"RH":1,"CR":1,"RE":1,"GS":2,"PE":2,"AF":2}},{"id":"C25","nombre":"Continuo/cadena de violencias","corto":"Continuo/cadena de violencias","descripcion":"La violencia como proceso que se encadena (de género, colonial, entre generaciones), no como hechos aislados.","w":{"GS":1,"LA":1,"WM":1,"CR":2,"WI":2,"NN":2}},{"id":"C26","nombre":"Financiación y presupuesto","corto":"Financiación y presupuesto","descripcion":"Cuánto dinero se ha destinado y ejecutado para implementar el Acuerdo, y de dónde sale.","w":{"RH":1,"AB":1,"CI":1,"IE":1,"CM":1,"MA":1,"CP":1,"BE":1,"TP":2,"CO":2,"PR":2}}],"patrones":[{"id":"P1","nombre":"Tierra: causa raíz pactada y no resuelta","docs":["GS","AB","PR","CI","TP","CM","PE","CN"]},{"id":"P2","nombre":"Brecha entre cumplimiento formal y real","docs":["PR","IE","CO","CI","TP","RE","CM"]},{"id":"P3","nombre":"Continuos de violencia","docs":["WI","CR","NN","GS","JE"]},{"id":"P4","nombre":"Firmantes y líderes asesinados","docs":["PR","CO","TP","CM","MA"]},{"id":"P5","nombre":"Estigmatización y disputa por los nombres","docs":["MO","CN","NN","JE","PR","MA","EX"]},{"id":"P6","nombre":"Narcotráfico transversal","docs":["CN","CO","PR","RH","IE","GS"]},{"id":"P7","nombre":"Lo étnico: daño desproporcionado y capítulo rezagado","docs":["AF","CR","IE","PR","CI","JE","RE","MI"]},{"id":"P8","nombre":"Naturaleza y territorio como víctima","docs":["JE","CR","AF","PE","CN","TP"]},{"id":"P9","nombre":"Género: de la presencia a la representación","docs":["WI","JE","PR","CI","CM","IE"]},{"id":"P10","nombre":"Individual frente a colectivo","docs":["CM","MO","PE","PR","IE","CI"]},{"id":"P11","nombre":"Verdad: quién cuenta y cómo","docs":["RE","JE","CN","CR","NN","MI","GO","LA","CP","BE","EX"]},{"id":"P12","nombre":"Justicia restaurativa y su fragilidad política","docs":["JE","AB","PR","MA"]},{"id":"P13","nombre":"Desaparición y búsqueda","docs":["PR","CI","NN","RE","JE","CM"]},{"id":"P14","nombre":"Arquitectura institucional y cuatro gobiernos","docs":["IE","CM","PR","CO","MA","PA","CI"]},{"id":"P15","nombre":"Cuidado, cuerpo y afectos","docs":["RE","MO","CM","PE","MI","WM","LA"]},{"id":"P16","nombre":"Generaciones","docs":["NN","MI","CM","AF"]},{"id":"P17","nombre":"Estado en la periferia y clientelismo armado","docs":["GS","PR","AF","RE","PE"]},{"id":"P18","nombre":"Embudos: entra muchísimo y sale muy poco","docs":["JE","PR","CI"]},{"id":"P19","nombre":"La medida en disputa","docs":["PR","TP","CI","CO","JE"]},{"id":"P20","nombre":"El tiempo que se agota","docs":["JE","CI","PR","RE"]},{"id":"P21","nombre":"La reconfiguración armada frena todo lo demás","docs":["PR","CI","RE","JE"]},{"id":"P22","nombre":"Instituciones nuevas con planta frágil","docs":["RE","JE","CI","PR","GO"]},{"id":"P23","nombre":"El indicador moldea la conducta","docs":["RE","IE","CM","PR","CO","CI","JE","CN","MO","CR"]}],"siglas":[{"sigla":"ABC","significado":"Nombre de las cartillas pedagógicas que explican lo básico del Acuerdo Final."},{"sigla":"AERC","significado":"Áreas Especiales de Reincorporación Colectiva: figura jurídica para que grupos de firmantes vivan y produzcan en colectivo."},{"sigla":"ARN","significado":"Agencia para la Reincorporación y la Normalización, entidad del gobierno que acompaña a los excombatientes."},{"sigla":"CAPAZ","significado":"Instituto Colombo-Alemán para la Paz, que publica el policy brief de Prada y Alfonso-Camelo (CP)."},{"sigla":"CEV","significado":"Comisión para el Esclarecimiento de la Verdad, la Convivencia y la No Repetición (Comisión de la Verdad), creada por el Acuerdo."},{"sigla":"CERAC","significado":"Centro de Recursos para el Análisis de Conflictos."},{"sigla":"Cinep","significado":"Centro de Investigación y Educación Popular."},{"sigla":"CNR","significado":"Consejo Nacional de Reincorporación, instancia que comparten el gobierno y los firmantes."},{"sigla":"CODHES","significado":"Consultoría para los Derechos Humanos y el Desplazamiento."},{"sigla":"CONPES","significado":"Consejo Nacional de Política Económica y Social; sus documentos fijan políticas públicas."},{"sigla":"ELN","significado":"Ejército de Liberación Nacional, guerrilla colombiana."},{"sigla":"FARC","significado":"Fuerzas Armadas Revolucionarias de Colombia, la guerrilla que firmó el Acuerdo de 2016."},{"sigla":"HRDAG","significado":"Human Rights Data Analysis Group, que estimó con la CEV y la JEP el subregistro de las víctimas."},{"sigla":"IEANPE","significado":"Instancia Especial de Alto Nivel con Pueblos Étnicos, que vigila el Capítulo Étnico."},{"sigla":"JEG","significado":"Jorge Eliécer Gaitán: la cátedra de la Universidad Nacional lleva su nombre."},{"sigla":"JEP","significado":"Jurisdicción Especial para la Paz, el tribunal creado por el Acuerdo para los crímenes del conflicto."},{"sigla":"LGBTIQ+","significado":"Personas lesbianas, gais, bisexuales, trans, intersexuales, queer y otras."},{"sigla":"NNA","significado":"Niñas, niños y adolescentes."},{"sigla":"PDET","significado":"Programas de Desarrollo con Enfoque Territorial."},{"sigla":"PNIS","significado":"Programa Nacional Integral de Sustitución de Cultivos de Uso Ilícito."},{"sigla":"RRI","significado":"Reforma Rural Integral, el punto 1 del Acuerdo."},{"sigla":"SIIPO","significado":"Sistema Integrado de Información para el Posconflicto, el tablero oficial de avance del Acuerdo."},{"sigla":"TOAR","significado":"Trabajos, Obras y Actividades con contenido Reparador-Restaurador: lo que cumplen los comparecientes sancionados por la JEP."},{"sigla":"UBPD","significado":"Unidad de Búsqueda de Personas dadas por Desaparecidas."},{"sigla":"UNAL","significado":"Universidad Nacional de Colombia."},{"sigla":"VBG","significado":"Violencia basada en género."}]};
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('viz');
+const docs=D.docs, cons=D.conceptos, ejes=D.ejes;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+docs.forEach((d,i)=>{d.i=i;d.eje=ejes.findIndex(e=>d.sesion>=e.desde&&d.sesion<=e.hasta)});
+const di={};docs.forEach(d=>di[d.codigo]=d.i);
+const pares=[];cons.forEach((c,ci)=>{c.i=ci;c.n=Object.keys(c.w).length;for(const [k,v] of Object.entries(c.w))if(k in di)pares.push({c:ci,d:di[k],v})});
+docs.forEach(d=>d.n=pares.filter(p=>p.d===d.i).length);
+
+/* ---------- posiciones: fragmentos ---------- */
+const B=96,CELL=16,SP=120;
+const frag={doc:[],lab:[]};
+ejes.forEach((e,g)=>{
+  const ds=docs.filter(d=>d.eje===g);
+  const y0=20+g*240;
+  frag.lab[g]={x:20,y:y0+30,t:`${e.nombre} · sesiones ${e.desde}–${e.hasta}`};
+  ds.forEach((d,k)=>{frag.doc[d.i]={x:20+k*SP+12,y:y0+48}});
+});
+/* ---------- posiciones: red ---------- */
+const C=500,RD=395,RC=210;
+docs.forEach((d,k)=>{const a=-Math.PI/2+2*Math.PI*k/docs.length;d.a=a;d.nx=C+RD*Math.cos(a);d.ny=C+RD*Math.sin(a)});
+cons.forEach(c=>{let sx=0,sy=0;for(const p of pares)if(p.c===c.i){sx+=p.v*Math.cos(docs[p.d].a);sy+=p.v*Math.sin(docs[p.d].a)}c.ma=Math.atan2(sy,sx)});
+const orden=[...cons].sort((a,b)=>a.ma-b.ma);
+orden.forEach((c,k)=>{const a=orden[0].ma+2*Math.PI*k/orden.length;c.a=a;c.nx=C+RC*Math.cos(a);c.ny=C+RC*Math.sin(a);c.r=9+1.1*c.n});
+
+/* ---------- dibujo ---------- */
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const gE=el('g',{id:'aristas',opacity:0});
+const aristas=pares.map(p=>el('line',{x1:docs[p.d].nx,y1:docs[p.d].ny,x2:cons[p.c].nx,y2:cons[p.c].ny,stroke:'currentColor','stroke-width':p.v===2?2.6:1.3,'stroke-opacity':.16},gE));
+gE.style.color='var(--ink)';
+const gL=el('g',{});
+const ejeLab=frag.lab.map(l=>{const t=el('text',{x:l.x,y:l.y,'font-size':30,'font-weight':700},gL);t.textContent=l.t;return t});
+const gC=el('g',{id:'temas',opacity:0});
+const nodosC=cons.map(c=>el('circle',{cx:c.nx,cy:c.ny,r:c.r,fill:'var(--ink)'},gC));
+const gD=el('g',{});
+const cajas=docs.map(d=>el('rect',{fill:'var(--bg)',stroke:'var(--ink)','stroke-width':2,rx:3},gD));
+const etq=docs.map(d=>{const t=el('text',{'font-size':32,'font-weight':700,'text-anchor':'middle'},gD);t.textContent=d.codigo;return t});
+const gM=el('g',{});
+const mods=pares.map(p=>el('rect',{fill:'var(--ink)'},gM));
+const gHit=el('g',{fill:'transparent'});
+const hitD=docs.map(d=>el('rect',{'data-d':d.i},gHit));
+const hitC=cons.map(c=>el('circle',{'data-c':c.i,r:Math.max(c.r,26)},gHit));
+const centro=el('g',{'pointer-events':'none'});
+
+function slot(ci){return{x:(ci%6)*CELL+CELL/2,y:Math.floor(ci/6)*CELL+CELL/2}}
+let t=0,objetivo=0,sel=null;
+const ease=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
+const lerp=(a,b,u)=>a+(b-a)*u;
+function pintar(){
+  const u=ease(t);
+  docs.forEach((d,i)=>{
+    const f=frag.doc[i];
+    const s=lerp(B,22,u), x=lerp(f.x,d.nx-11,u), y=lerp(f.y,d.ny-11,u);
+    cajas[i].setAttribute('x',x);cajas[i].setAttribute('y',y);cajas[i].setAttribute('width',s);cajas[i].setAttribute('height',s);
+    cajas[i].setAttribute('fill',u>.5?'var(--ink)':'var(--bg)');
+    const lx=lerp(f.x+B/2,C+(RD+46)*Math.cos(d.a),u), ly=lerp(f.y+B+36,C+(RD+46)*Math.sin(d.a)+11,u);
+    etq[i].setAttribute('x',lx);etq[i].setAttribute('y',ly);
+    hitD[i].setAttribute('x',u<.5?f.x-6:d.nx-30);hitD[i].setAttribute('y',u<.5?f.y-6:d.ny-30);
+    hitD[i].setAttribute('width',u<.5?B+12:60);hitD[i].setAttribute('height',u<.5?B+50:60);
+  });
+  pares.forEach((p,k)=>{
+    const f=frag.doc[p.d],sl=slot(p.c),c=cons[p.c];
+    const fs=p.v===2?14:7, ns=lerp(fs,4,u);
+    const x=lerp(f.x+sl.x,c.nx,u)-ns/2, y=lerp(f.y+sl.y,c.ny,u)-ns/2;
+    const m=mods[k];m.setAttribute('x',x);m.setAttribute('y',y);m.setAttribute('width',ns);m.setAttribute('height',ns);
+    m.setAttribute('opacity',u<.85?1:(1-u)/.15);
+  });
+  gL.setAttribute('opacity',1-u);
+  gE.setAttribute('opacity',Math.max(0,(u-.55)/.45));
+  gC.setAttribute('opacity',Math.max(0,(u-.6)/.4));
+  gHit.querySelectorAll('circle').forEach(h=>h.style.display=u>.5?'':'none');
+  resaltar();
+}
+let anim=null;
+function animar(){
+  cancelAnimationFrame(anim);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){t=objetivo;pintar();return}
+  let last=performance.now();
+  const paso=now=>{const dt=(now-last)/1100;last=now;t+= (objetivo>t?1:-1)*dt;
+    if((objetivo===1&&t>=1)||(objetivo===0&&t<=0)){t=objetivo;pintar();return}
+    pintar();anim=requestAnimationFrame(paso)};
+  anim=requestAnimationFrame(paso);
+}
+const tg=document.getElementById('tg'),estado=document.getElementById('estado');
+function alternar(){objetivo=objetivo?0:1;tg.textContent=objetivo?'Volver a los fragmentos':'Conectar los fragmentos';
+  estado.textContent=objetivo?`${cons.length} temas que cruzan ${docs.length} lecturas · línea gruesa: tema central`:`${docs.length} fragmentos sueltos · módulo grande: tema central; pequeño: presente`;animar()}
+tg.addEventListener('click',alternar);
+
+/* ---------- selección ---------- */
+function vecinos(){if(!sel)return null;
+  if(sel.t==='c')return{c:new Set([sel.i]),d:new Set(pares.filter(p=>p.c===sel.i).map(p=>p.d))};
+  return{d:new Set([sel.i]),c:new Set(pares.filter(p=>p.d===sel.i).map(p=>p.c))}}
+function resaltar(){
+  const v=vecinos(),u=t>.5;
+  aristas.forEach((a,k)=>{const p=pares[k],on=v&&(sel.t==='c'?p.c===sel.i:p.d===sel.i);
+    a.setAttribute('stroke',on?'var(--acc)':'currentColor');a.setAttribute('stroke-opacity',v?(on?.95:.05):.16);if(on)a.parentNode.appendChild(a)});
+  nodosC.forEach((n,i)=>{n.setAttribute('opacity',!v||v.c.has(i)?1:.18);n.setAttribute('fill',v&&sel.t==='c'&&sel.i===i?'var(--acc)':'var(--ink)')});
+  cajas.forEach((b,i)=>{const on=v&&v.d.has(i);b.setAttribute('stroke',v&&sel.t==='d'&&sel.i===i?'var(--acc)':'var(--ink)');
+    b.setAttribute('stroke-width',v&&sel.t==='d'&&sel.i===i?5:2);b.setAttribute('opacity',!v||on||!u?1:.25);etq[i].setAttribute('opacity',!v||on?1:.3)});
+  mods.forEach((m,k)=>{const p=pares[k];m.setAttribute('fill',v&&sel.t==='c'&&p.c===sel.i?'var(--acc)':'var(--ink)')});
+  centro.textContent='';
+  if(sel&&u){const txt=sel.t==='c'?cons[sel.i].corto:docs[sel.i].nombre;
+    const lineas=partir(txt,14);lineas.forEach((l,k)=>{const e=el('text',{x:C,y:C-10+(k-(lineas.length-1)/2)*40,'text-anchor':'middle','font-size':36,'font-weight':800,stroke:'var(--bg)','stroke-width':10,'paint-order':'stroke'},centro);e.textContent=l});
+    const n=el('text',{x:C,y:C+30+lineas.length*20,'text-anchor':'middle','font-size':26,fill:'var(--mute)',stroke:'var(--bg)','stroke-width':8,'paint-order':'stroke'},centro);
+    n.textContent=sel.t==='c'?`en ${cons[sel.i].n} de ${docs.length} lecturas`:`${docs[sel.i].n} de ${cons.length} temas`}
+}
+function partir(s,n){const w=s.split(' ');const out=[];let cur='';for(const x of w){if((cur+' '+x).trim().length>n&&cur){out.push(cur);cur=x}else cur=(cur+' '+x).trim()}if(cur)out.push(cur);return out.slice(0,3)}
+const info=document.getElementById('info');
+function mostrar(){
+  if(!sel){info.innerHTML='<p class="small">Toca un cuadro para ver qué lectura es y qué temas trata. En la red, toca un tema o una lectura para ver con qué se conecta.</p>';return}
+  if(sel.t==='c'){const c=cons[sel.i];const ps=pares.filter(p=>p.c===c.i).sort((a,b)=>b.v-a.v||a.d-b.d);
+    info.innerHTML=`<p class="small">Tema · en ${c.n} de ${docs.length} lecturas</p><h3>${esc(c.nombre)}</h3><p>${esc(c.descripcion)}</p><ul class="chips">${ps.map(p=>`<li class="c${p.v}"><b>${esc(docs[p.d].codigo)}</b>${esc(docs[p.d].nombre)}${p.v===2?' · central':''}</li>`).join('')}</ul>`}
+  else{const d=docs[sel.i];const ps=pares.filter(p=>p.d===d.i).sort((a,b)=>b.v-a.v);
+    info.innerHTML=`<p class="small">Lectura · sesión ${d.sesion} · ${esc(ejes[d.eje].nombre)}</p><h3>${esc(d.codigo)} · ${esc(d.titulo)}</h3><p>${esc(d.descripcion)}</p><p class="small">Trata ${ps.length} de ${cons.length} temas:</p><ul class="chips">${ps.map(p=>`<li class="c${p.v}">${esc(cons[p.c].corto)}${p.v===2?' · central':''}</li>`).join('')}</ul>`}
+}
+function elegir(s){sel=s&&sel&&s.t===sel.t&&s.i===sel.i?null:s;resaltar();mostrar();marcarHM()}
+svg.addEventListener('click',e=>{const h=e.target;
+  if(h.dataset&&h.dataset.d!==undefined)return elegir({t:'d',i:+h.dataset.d});
+  if(h.dataset&&h.dataset.c!==undefined)return elegir({t:'c',i:+h.dataset.c});
+  if(t===0&&objetivo===0)return alternar();
+  elegir(null)});
+
+/* ---------- cifras propias ---------- */
+const nC=cons.length,nD=docs.length;
+const prom=pares.length/nD;
+let sinCentral=0,totC=0;for(let a=0;a<nC;a++)for(let b=a+1;b<nC;b++){totC++;const ok=docs.some(d=>cons[a].w[d.codigo]===2&&cons[b].w[d.codigo]===2);if(!ok)sinCentral++}
+let sinNada=0,totD=0;for(let a=0;a<nD;a++)for(let b=a+1;b<nD;b++){totD++;if(!cons.some(c=>c.w[docs[a].codigo]&&c.w[docs[b].codigo]))sinNada++}
+const fmt=x=>x.toLocaleString('es-CO',{maximumFractionDigits:1});
+document.getElementById('nums').innerHTML=[
+ [`${Math.round(prom)} de ${nC}`,`temas trata en promedio cada lectura (${fmt(prom)}).`],
+ [`${sinCentral} de ${totC}`,`pares de temas que ninguna lectura trata a la vez como centrales.`],
+ [`${sinNada} de ${totD}`,`pares de lecturas que no comparten ni un tema.`]
+].map(([b,s])=>`<div class="num"><b>${b}</b><span>${s}</span><span class="tag">Cálculo propio sobre los pesos de la matriz</span></div>`).join('');
+
+/* ---------- mapa de calor ---------- */
+const hm=document.getElementById('hm'),hmdet=document.getElementById('hmdet');
+const filas=[...cons].sort((a,b)=>b.n-a.n||a.i-b.i);
+hm.style.gridTemplateColumns=`auto repeat(${nD},20px)`;
+let h='<div class="rl"></div>';
+ejes.forEach((e,g)=>{const n=docs.filter(d=>d.eje===g).length;if(n)h+=`<div class="gh" style="grid-column:span ${n}">${esc(e.nombre)}</div>`});
+h+='<div class="rl"></div>'+docs.map(d=>`<div class="ch">${esc(d.codigo)}</div>`).join('');
+for(const c of filas){h+=`<div class="rl" title="${esc(c.nombre)}">${esc(c.corto)}</div>`+docs.map(d=>{const v=c.w[d.codigo]||0;
+  return `<button type="button" class="cell v${v}" data-c="${c.i}" data-d="${d.i}" aria-label="${esc(c.corto)} en ${esc(d.codigo)}: ${v===2?'central':v===1?'presente':'ausente'}">${v?'<i></i>':''}</button>`}).join('')}
+hm.innerHTML=h;
+hm.addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;const c=cons[+b.dataset.c],d=docs[+b.dataset.d],v=c.w[d.codigo]||0;
+  hmdet.textContent=`${c.nombre} en ${d.codigo} (${d.nombre}): ${v===2?'tema central':v===1?'tema presente':'ausente'}.`;
+  sel={t:'c',i:c.i};resaltar();mostrar();marcarHM()});
+function marcarHM(){hm.querySelectorAll('.cell.on').forEach(x=>x.classList.remove('on'));
+  if(!sel)return;hm.querySelectorAll(sel.t==='c'?`.cell[data-c="${sel.i}"]`:`.cell[data-d="${sel.i}"]`).forEach(x=>{if(x.classList.contains('v1')||x.classList.contains('v2'))x.classList.add('on')})}
+
+/* ---------- lista de lecturas ---------- */
+document.getElementById('dl').innerHTML=docs.map(d=>`<details><summary><b>${esc(d.codigo)}</b><span>${esc(d.titulo)} <span class="small">· sesión ${d.sesion}</span></span></summary><p>${esc(d.descripcion)}</p></details>`).join('');
+
+pintar();mostrar();
+}
+</script>
+</body>
+</html>
